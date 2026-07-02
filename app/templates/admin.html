@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+{% from "_macros.html" import pipeline, status_pill %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Reviewing as {{ user.role }}</div>
+    <h1>VM requests</h1>
+  </div>
+</div>
+
+{% set pending = requests | selectattr('status', 'equalto', 'pending') | list %}
+<div class="queue-note">
+  {{ pending | length }} awaiting your decision · {{ requests | length }} total
+</div>
+
+{% if not requests %}
+  <div class="empty"><p>No requests have come in yet.</p></div>
+{% endif %}
+
+<div class="cards">
+{% for r in requests %}
+  <article class="card {% if r.status == 'pending' %}card-pending{% endif %}">
+    <div class="card-top">
+      <div>
+        <span class="req-id">REQ-{{ '%03d' % r.id }}</span>
+        <span class="req-user">{{ r.requester_name or r.requester }}</span>
+        <span class="preset-tag">{{ r.preset.label }}</span>
+        <span class="specs">{{ r.preset.vcpu }} vCPU · {{ r.preset.ram_gb }} GB · {{ r.preset.disk_gb }} GB{% if r.worker_count > 1 %} · ×{{ r.worker_count }}{% endif %}</span>
+      </div>
+      {{ status_pill(r.status) }}
+    </div>
+
+    {{ pipeline(r.stage, r.status) }}
+
+    <div class="card-meta">
+      <span>{{ r.start_date[:16].replace('T',' ') }} → {{ r.end_date[:16].replace('T',' ') }}</span>
+    </div>
+    {% if r.purpose %}<div class="purpose">“{{ r.purpose }}”</div>{% endif %}
+
+    {% if r.status == 'pending' %}
+      <div class="actions">
+        <form method="post" action="/admin/approve/{{ r.id }}">
+          <button class="btn btn-approve">Approve &amp; provision</button>
+        </form>
+        <form method="post" action="/admin/deny/{{ r.id }}" class="deny-form">
+          <input name="reason" placeholder="Reason (optional)">
+          <button class="btn btn-deny">Deny</button>
+        </form>
+      </div>
+    {% elif r.status == 'running' %}
+      <div class="access">
+        <div class="access-title">Live · {{ r.bastion_ip }}</div>
+        <form method="post" action="/admin/destroy/{{ r.id }}" onsubmit="return confirm('Destroy this environment now?')">
+          <button class="btn btn-ghost btn-sm">Destroy now</button>
+        </form>
+      </div>
+    {% elif r.status == 'provisioning' %}
+      <div class="working">Provisioning…</div>
+    {% elif r.status == 'error' %}
+      <div class="working err">Terraform failed.</div>
+      <a href="/admin/request/{{ r.id }}" class="link">View log</a>
+    {% elif r.status == 'denied' and r.deny_reason %}
+      <div class="card-meta"><span class="reason">Reason: {{ r.deny_reason }}</span></div>
+    {% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

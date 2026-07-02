@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login-card">
+  <div class="login-eyebrow">GIT · Self-service cloud</div>
+  <h1 class="login-title">Sign in to the VM Portal</h1>
+  <p class="login-sub">Request compute, or review what's been requested.</p>
+
+  {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/login" class="stack">
+    <label>Username
+      <input name="username" autocomplete="username" autofocus required>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+  </form>
+
+  <div class="login-hint">
+    Seeded accounts (change the passwords): <br>
+    <code>admin / admin123</code> · <code>teacher / teacher123</code> · <code>student / student123</code>
+  </div>
+</div>
+{% endblock %}

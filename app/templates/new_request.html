@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Request a VM{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">New request</div>
+    <h1>Request a VM</h1>
+  </div>
+  <a href="/" class="btn btn-ghost">Cancel</a>
+</div>
+
+{% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+
+<form method="post" action="/request" id="reqform">
+  <div class="field-label">Choose a size — weakest to most powerful</div>
+  <div class="preset-grid">
+    {% for p in presets %}
+    <label class="preset-card">
+      <input type="radio" name="preset" value="{{ p.id }}" {% if loop.first %}checked{% endif %}>
+      <div class="preset-body">
+        <div class="preset-name">{{ p.label }}</div>
+        <div class="preset-spec">{{ p.vcpu }} vCPU · {{ p.ram_gb }} GB RAM · {{ p.disk_gb }} GB</div>
+        <div class="preset-blurb">{{ p.blurb }}</div>
+        <div class="preset-flavor">{{ p.flavor }}</div>
+      </div>
+    </label>
+    {% endfor %}
+  </div>
+
+  <div class="two-col">
+    <label>How many VMs?
+      <input type="number" name="worker_count" value="1" min="1" max="{{ max_workers }}">
+      <span class="hint">Up to {{ max_workers }}.</span>
+    </label>
+    <div></div>
+  </div>
+
+  <div class="two-col">
+    <label>Start
+      <input type="datetime-local" name="start_date" required>
+    </label>
+    <label>End — the VM is destroyed automatically at this time
+      <input type="datetime-local" name="end_date" required>
+    </label>
+  </div>
+
+  <label>Your public SSH key
+    <textarea name="ssh_key" rows="3" placeholder="ssh-ed25519 AAAA... you@laptop" required></textarea>
+    <span class="hint">Print your key (replace <code>&lt;username&gt;</code> with your Windows name) — CMD: <code>type C:\Users\&lt;username&gt;\.ssh\id_ed25519.pub</code> · Git Bash / WSL / macOS: <code>cat ~/.ssh/id_ed25519.pub</code></span>
+  </label>
+
+  <label>What's it for? <span class="hint">(optional, helps approval)</span>
+    <textarea name="purpose" rows="2" placeholder="e.g. Docker lab for the networking module"></textarea>
+  </label>
+
+  <button type="submit" class="btn btn-primary">Submit request</button>
+</form>
+{% endblock %}

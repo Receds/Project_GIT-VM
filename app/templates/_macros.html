@@ -1,0 +1,24 @@
+{% macro status_pill(status) -%}
+  {%- set cls = 'pill-' + (status if status else 'unknown') -%}
+  <span class="pill {{ 'pill-' + status }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro pipeline(stage, status) -%}
+  {% set steps = ['pending','approved','provisioning','running','destroyed'] %}
+  <div class="pipe" data-status="{{ status }}">
+    {% for label in ['Requested','Approved','Provisioning','Running','Done'] %}
+      {% set step_cls = '' %}
+      {% if loop.index0 < stage %}
+        {% set step_cls = 'done' %}
+      {% elif loop.index0 == stage %}
+        {% set step_cls = 'now' %}
+      {% elif status in ('denied','error') %}
+        {% set step_cls = 'dead' %}
+      {% endif %}
+      <div class="pipe-step {{ step_cls }}">
+        <div class="pipe-num">{{ loop.index }}</div>
+        <div class="pipe-label">{{ label }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{%- endmacro %}

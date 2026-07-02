@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VM Portal · {% block title %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">◈</span> VM<span class="brand-dim">Portal</span>
+  </a>
+  {% if user %}
+  <nav class="nav">
+    {% if user.role in ('teacher', 'admin') %}
+      <a href="/admin">Requests</a>
+      {% if user.role == 'admin' %}<a href="/users">Users</a>{% endif %}
+    {% else %}
+      <a href="/">My VMs</a>
+      <a href="/request" class="nav-cta">Request a VM</a>
+    {% endif %}
+    <span class="role role-{{ user.role }}">{{ user.role }}</span>
+    <span class="whoami">{{ user.username }}</span>
+    <a href="/logout" class="logout">Sign out</a>
+  </nav>
+  {% endif %}
+</header>
+
+{% if simulate %}
+<div class="sim-banner">Simulation mode — approvals fake provisioning. Set PORTAL_SIMULATE=0 and install Terraform to provision for real.</div>
+{% endif %}
+
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

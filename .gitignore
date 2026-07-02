@@ -1,0 +1,23 @@
+# Secrets — never commit
+clouds.yaml
+*-openrc.sh
+terraform.tfvars
+id_ed25519
+id_ed25519.pub
+*.pem
+
+# Terraform state & runs
+runs/
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Portal data
+portal.db

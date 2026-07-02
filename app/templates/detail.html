@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}REQ-{{ '%03d' % req.id }}{% endblock %}
+{% block content %}
+{% from "_macros.html" import pipeline, status_pill %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ req.requester_name or req.requester }} · {{ req.preset.label }}</div>
+    <h1>REQ-{{ '%03d' % req.id }}</h1>
+  </div>
+  <a href="/admin" class="btn btn-ghost">Back</a>
+</div>
+
+{{ pipeline(req.stage, req.status) }}
+
+<div class="detail-grid">
+  <div><span class="dt">Status</span>{{ status_pill(req.status) }}</div>
+  <div><span class="dt">Flavor</span><code>{{ req.preset.flavor }}</code></div>
+  <div><span class="dt">Count</span>{{ req.worker_count }}</div>
+  <div><span class="dt">Window</span>{{ req.start_date[:16].replace('T',' ') }} → {{ req.end_date[:16].replace('T',' ') }}</div>
+  {% if req.bastion_ip %}<div><span class="dt">Bastion</span><code>{{ req.bastion_ip }}</code></div>{% endif %}
+</div>
+
+{% if req.tf_log %}
+  <div class="log-title">Terraform log (tail)</div>
+  <pre class="tf-log">{{ req.tf_log }}</pre>
+{% endif %}
+{% endblock %}

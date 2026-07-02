@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My VMs{% endblock %}
+{% block content %}
+{% from "_macros.html" import pipeline, status_pill %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Signed in as {{ user.full_name or user.username }}</div>
+    <h1>My VM requests</h1>
+  </div>
+  <a href="/request" class="btn btn-primary">Request a VM</a>
+</div>
+
+{% if not requests %}
+  <div class="empty">
+    <p>No requests yet.</p>
+    <a href="/request" class="btn btn-primary">Request your first VM</a>
+  </div>
+{% endif %}
+
+<div class="cards">
+{% for r in requests %}
+  <article class="card">
+    <div class="card-top">
+      <div>
+        <span class="req-id">REQ-{{ '%03d' % r.id }}</span>
+        <span class="preset-tag">{{ r.preset.label }}</span>
+        <span class="specs">{{ r.preset.vcpu }} vCPU · {{ r.preset.ram_gb }} GB · {{ r.preset.disk_gb }} GB{% if r.worker_count > 1 %} · ×{{ r.worker_count }}{% endif %}</span>
+      </div>
+      {{ status_pill(r.status) }}
+    </div>
+
+    {{ pipeline(r.stage, r.status) }}
+
+    <div class="card-meta">
+      <span>Ends {{ r.end_date[:16].replace('T',' ') }}</span>
+      {% if r.status == 'denied' and r.deny_reason %}
+        <span class="reason">Reason: {{ r.deny_reason }}</span>
+      {% endif %}
+    </div>
+
+    {% if r.status == 'running' and r.bastion_ip %}
+      <div class="access">
+        <div class="access-title">Access</div>
+        <code class="cmd">ssh debian@{{ r.bastion_ip }}</code>
+        {% for ip in r.worker_ips_list %}
+          <code class="cmd">ssh -J debian@{{ r.bastion_ip }} debian@{{ ip }}</code>
+        {% endfor %}
+      </div>
+    {% elif r.status == 'provisioning' %}
+      <div class="working">Provisioning… this can take a couple of minutes.</div>
+    {% elif r.status == 'error' %}
+      <div class="working err">Provisioning failed. Ask a teacher to check the logs.</div>
+    {% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endblock %}
